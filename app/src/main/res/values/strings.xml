@@ -16,12 +16,18 @@
     
     <string-array name="room_options">
         <item>Select Room...</item>
-        <item>Vault</item>
-        <item>Nursery</item>
-        <item>Field</item>
-        <item>Office</item>
-        <item>Production Room</item>
-        <item>Barn</item>
-        <item>Prop Room</item>
+        <item>Bear - Cave (Vault)</item>
+        <item>Bear - Process Room (big)</item>
+        <item>Bull - Open Air Barn</item>
+        <item>Elephant - Upper Greenhouse</item>
+        <item>Field - Flower - East</item>
+        <item>Field - Flower - Main</item>
+        <item>Field - Flower - West</item>
+        <item>Field - Mountain</item>
+        <item>Giraffe - Lower Greenhouse</item>
+        <item>Kangaroo - Pouch B (PROP L)</item>
+        <item>Kangaroo - Prop Room (small)</item>
+        <item>Nest - Security/IT Closet</item>
+        <item>Owl - Office</item>
     </string-array>
 </resources>

@@ -62,13 +62,19 @@ Audit RFID tags using the Zebra RFD40 or compatible RFID reader.
 
 ### Room Selection
 Room is selected from a dropdown menu with predefined options:
-- Vault
-- Nursery
-- Field
-- Office
-- Production Room
-- Barn
-- Prop Room
+- Bear - Cave (Vault)
+- Bear - Process Room (big)
+- Bull - Open Air Barn
+- Elephant - Upper Greenhouse
+- Field - Flower - East
+- Field - Flower - Main
+- Field - Flower - West
+- Field - Mountain
+- Giraffe - Lower Greenhouse
+- Kangaroo - Pouch B (PROP L)
+- Kangaroo - Prop Room (small)
+- Nest - Security/IT Closet
+- Owl - Office
 
 ### Airtable Integration
 Automatically upload scan data to Airtable for centralized tracking and reporting.
