@@ -130,7 +130,9 @@ public class AuditLogActivity extends AppCompatActivity {
             Button btnRetry = convertView.findViewById(R.id.btnRetry);
 
             tvAuditType.setText(log.getAuditType());
-            tvAuditDetails.setText(log.getAuditor() + " | " + log.getRoom() + " | " + log.getScanCount() + " scans");
+            String location = log.getSubLocation().isEmpty()
+                ? log.getRoom() : log.getRoom() + " / " + log.getSubLocation();
+            tvAuditDetails.setText(log.getAuditor() + " | " + location + " | " + log.getScanCount() + " scans");
             tvAuditTimestamp.setText(log.getTimestamp());
 
             switch (log.getUploadStatus()) {

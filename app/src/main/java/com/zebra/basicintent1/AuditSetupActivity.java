@@ -14,6 +14,7 @@ public class AuditSetupActivity extends AppCompatActivity {
 
     private EditText etUserName;
     private Spinner spinnerRoom;
+    private SubLocationPicker subLocationPicker;
     private String auditMode;
 
     @Override
@@ -42,6 +43,7 @@ public class AuditSetupActivity extends AppCompatActivity {
 
         etUserName = findViewById(R.id.etUserName);
         spinnerRoom = findViewById(R.id.spinnerRoom);
+        subLocationPicker = new SubLocationPicker(this, (TextView) findViewById(R.id.tvSubLocation));
         Button btnStartAudit = findViewById(R.id.btnStartAudit);
 
         btnStartAudit.setOnClickListener(new View.OnClickListener() {
@@ -65,6 +67,7 @@ public class AuditSetupActivity extends AppCompatActivity {
                 Intent intent = new Intent(AuditSetupActivity.this, AuditScanActivity.class);
                 intent.putExtra("USER_NAME", userName);
                 intent.putExtra("ROOM", room);
+                intent.putExtra("SUB_LOCATION", subLocationPicker.getSelected());
                 intent.putExtra(MainActivity.EXTRA_AUDIT_MODE, auditMode);
                 startActivity(intent);
                 finish();

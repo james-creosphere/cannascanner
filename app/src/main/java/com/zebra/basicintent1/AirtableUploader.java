@@ -106,6 +106,12 @@ public class AirtableUploader {
                     fields.put("Timestamp", item.getTimestamp());
                     fields.put("Barcode", item.getBarcodeData());
                     fields.put("Room", item.getRoom());
+                    // Only sent when chosen, so audits without one still upload
+                    // even if the Airtable table has no "Sub Location" column.
+                    String subLocation = item.getSubLocation();
+                    if (subLocation != null && !subLocation.isEmpty()) {
+                        fields.put("Sub Location", subLocation);
+                    }
                     fields.put("Auditor", item.getUserName());
                     fields.put("AuditType", auditType);
                     

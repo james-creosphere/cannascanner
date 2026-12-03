@@ -9,13 +9,19 @@ public class ScanItem {
     private String weight;
     private String userName;
     private String room;
+    private String subLocation;
     private String timestamp;
 
     public ScanItem(String barcodeData, String weight, String userName, String room) {
+        this(barcodeData, weight, userName, room, "");
+    }
+
+    public ScanItem(String barcodeData, String weight, String userName, String room, String subLocation) {
         this.barcodeData = barcodeData;
         this.weight = weight;
         this.userName = userName;
         this.room = room;
+        this.subLocation = subLocation != null ? subLocation : "";
         this.timestamp = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(new Date());
     }
 
@@ -51,6 +57,15 @@ public class ScanItem {
         this.room = room;
     }
 
+    /** Optional sub location; "" when none was chosen. */
+    public String getSubLocation() {
+        return subLocation;
+    }
+
+    public void setSubLocation(String subLocation) {
+        this.subLocation = subLocation != null ? subLocation : "";
+    }
+
     public String getTimestamp() {
         return timestamp;
     }
@@ -65,8 +80,9 @@ public class ScanItem {
         String escapedWeight = escapeForCsv(weight);
         String escapedUser = escapeForCsv(userName);
         String escapedRoom = escapeForCsv(room);
+        String escapedSubLocation = escapeForCsv(subLocation);
         String escapedTimestamp = escapeForCsv(timestamp);
-        return escapedTimestamp + "," + escapedBarcode + "," + escapedWeight + "," + escapedRoom + "," + escapedUser;
+        return escapedTimestamp + "," + escapedBarcode + "," + escapedWeight + "," + escapedRoom + "," + escapedSubLocation + "," + escapedUser;
     }
 
     private String escapeForCsv(String value) {

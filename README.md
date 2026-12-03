@@ -7,7 +7,7 @@ A barcode and RFID scanning application for Zebra Android devices using DataWedg
 ### Audit-Weight Mode
 Perform inventory audits with barcode scanning and optional weight entry.
 
-- Enter your full name and select a room at the start of an audit session
+- Enter your full name, select a room and optionally a sub location at the start of an audit session
 - Scan barcodes using the device's hardware scanner
 - Enter weight (in grams) after each scan (optional)
 - Each scan is timestamped automatically
@@ -22,12 +22,13 @@ Perform inventory audits with barcode scanning and optional weight entry.
 | Barcode | The scanned barcode data |
 | Weight (g) | Weight in grams (if entered) |
 | Room | The room selected at session start |
+| Sub Location | The sub location selected at session start (blank if none) |
 | Auditor | The full name entered at session start |
 
 ### Audit-Speed Mode
 Rapid barcode scanning without weight entry prompts.
 
-- Enter your full name and select a room at the start of an audit session
+- Enter your full name, select a room and optionally a sub location at the start of an audit session
 - Scan barcodes rapidly - items are added immediately with no dialogs
 - Each scan is timestamped automatically
 - View all scanned items in a list
@@ -40,12 +41,13 @@ Rapid barcode scanning without weight entry prompts.
 | Timestamp | Date and time of scan (YYYY-MM-DD HH:MM:SS) |
 | Barcode | The scanned barcode data |
 | Room | The room selected at session start |
+| Sub Location | The sub location selected at session start (blank if none) |
 | Auditor | The full name entered at session start |
 
 ### RFID Tag Audit Mode
 Audit RFID tags using the Zebra RFD40 or compatible RFID reader.
 
-- Enter your full name and select a room at the start of an audit session
+- Enter your full name, select a room and optionally a sub location at the start of an audit session
 - Connect to RFID reader (RFD40 via Bluetooth or USB)
 - Scan RFID tags - unique EPCs are captured automatically
 - Each scan is timestamped automatically
@@ -58,6 +60,7 @@ Audit RFID tags using the Zebra RFD40 or compatible RFID reader.
 | Timestamp | Date and time of scan (YYYY-MM-DD HH:MM:SS) |
 | EPC | The RFID tag EPC (Electronic Product Code) |
 | Room | The room selected at session start |
+| Sub Location | The sub location selected at session start (blank if none) |
 | Auditor | The full name entered at session start |
 
 ### Room Selection
@@ -76,6 +79,12 @@ Room is selected from a dropdown menu with predefined options:
 - Nest - Security/IT Closet
 - Owl - Office
 
+### Sub Location Selection (optional)
+Below Room, an optional **Sub Location** can be chosen. Tapping it opens a list you can scroll or filter by typing
+(spaces and dashes are ignored, so `a05` finds `A - 05`). Tap **Clear** to remove a choice.
+Options: `1 - Administrative Hold`, `1 - Failed Testing`, `1 - Locked in Metrc`, `1 - Quarantine`,
+`9 - Shelf TBD`, and shelves `A - 01` through `Z - 14`. The list lives in `app/src/main/res/values/strings.xml`.
+
 ### Airtable Integration
 Automatically upload scan data to Airtable for centralized tracking and reporting.
 
@@ -90,6 +99,7 @@ Automatically upload scan data to Airtable for centralized tracking and reportin
 | Timestamp | Single line text |
 | Barcode | Single line text |
 | Room | Single line text |
+| Sub Location | Single line text (only sent when a sub location is chosen) |
 | Auditor | Single line text |
 | AuditType | Single line text |
 | Weight | Number (optional, for Weight audits) |
@@ -163,7 +173,7 @@ If you experience issues, you can manually verify the profile in the DataWedge a
 ### Barcode Audits (Weight or Speed)
 1. Launch **CannaScanner**
 2. Tap **Audit-Weight** or **Audit-Speed**
-3. Enter your full name, select a room, then tap **Start Audit**
+3. Enter your full name, select a room (and optionally a sub location), then tap **Start Audit**
 4. Scan barcodes:
    - Weight mode: A dialog appears after each scan to optionally enter weight
    - Speed mode: Items are added immediately
@@ -173,7 +183,7 @@ If you experience issues, you can manually verify the profile in the DataWedge a
 ### RFID Audits
 1. Launch **CannaScanner**
 2. Tap **RFID Tag Audit**
-3. Enter your full name, select a room, then tap **Start RFID Audit**
+3. Enter your full name, select a room (and optionally a sub location), then tap **Start RFID Audit**
 4. Tap **Connect** to connect to the RFID reader
 5. Tap **Start Scan** to begin reading tags
 6. Tap **Stop Scan** when done scanning

@@ -22,6 +22,7 @@ public class AuditLog {
     private String auditType;
     private String auditor;
     private String room;
+    private String subLocation = "";
     private String timestamp;
     private String csvFileName;
     private int scanCount;
@@ -60,6 +61,10 @@ public class AuditLog {
     public String getRoom() { return room; }
     public void setRoom(String room) { this.room = room; }
     
+    /** Optional sub location; "" when none was chosen. */
+    public String getSubLocation() { return subLocation; }
+    public void setSubLocation(String subLocation) { this.subLocation = subLocation != null ? subLocation : ""; }
+    
     public String getTimestamp() { return timestamp; }
     public void setTimestamp(String timestamp) { this.timestamp = timestamp; }
     
@@ -87,6 +92,7 @@ public class AuditLog {
         json.put("auditType", auditType);
         json.put("auditor", auditor);
         json.put("room", room);
+        json.put("subLocation", subLocation);
         json.put("timestamp", timestamp);
         json.put("csvFileName", csvFileName);
         json.put("scanCount", scanCount);
@@ -101,6 +107,7 @@ public class AuditLog {
             itemJson.put("weight", item.getWeight() != null ? item.getWeight() : "");
             itemJson.put("userName", item.getUserName());
             itemJson.put("room", item.getRoom());
+            itemJson.put("subLocation", item.getSubLocation());
             itemJson.put("timestamp", item.getTimestamp());
             itemsArray.put(itemJson);
         }
@@ -118,6 +125,8 @@ public class AuditLog {
         log.setAuditType(json.getString("auditType"));
         log.setAuditor(json.getString("auditor"));
         log.setRoom(json.getString("room"));
+        // optString: audits saved before Sub Location existed have no such key
+        log.setSubLocation(json.optString("subLocation", ""));
         log.setTimestamp(json.getString("timestamp"));
         log.setCsvFileName(json.optString("csvFileName", ""));
         log.setScanCount(json.getInt("scanCount"));
@@ -134,7 +143,8 @@ public class AuditLog {
                     itemJson.getString("barcode"),
                     itemJson.optString("weight", ""),
                     itemJson.getString("userName"),
-                    itemJson.getString("room")
+                    itemJson.getString("room"),
+                    itemJson.optString("subLocation", "")
                 );
                 // Restore original timestamp
                 item.setTimestamp(itemJson.getString("timestamp"));

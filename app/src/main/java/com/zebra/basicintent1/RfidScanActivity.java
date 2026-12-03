@@ -63,6 +63,7 @@ public class RfidScanActivity extends AppCompatActivity implements RfidEventsLis
 
     private String userName;
     private String room;
+    private String subLocation;
     private List<ScanItem> scanItems;
     private Set<String> scannedEpcs;
     private ScanItemAdapter adapter;
@@ -89,6 +90,10 @@ public class RfidScanActivity extends AppCompatActivity implements RfidEventsLis
 
         userName = getIntent().getStringExtra("USER_NAME");
         room = getIntent().getStringExtra("ROOM");
+        subLocation = getIntent().getStringExtra("SUB_LOCATION");
+        if (subLocation == null) {
+            subLocation = "";
+        }
         scanItems = new ArrayList<>();
         scannedEpcs = new HashSet<>();
         uiHandler = new Handler(Looper.getMainLooper());
@@ -102,7 +107,8 @@ public class RfidScanActivity extends AppCompatActivity implements RfidEventsLis
         Button btnReset = findViewById(R.id.btnReset);
         Button btnSubmit = findViewById(R.id.btnSubmit);
 
-        tvUserName.setText("Auditor: " + userName + " | Room: " + room);
+        tvUserName.setText("Auditor: " + userName + " | Room: " + room
+            + (subLocation.isEmpty() ? "" : " | Sub: " + subLocation));
         updateScanCount();
         updateReaderStatus("Disconnected");
 
@@ -531,7 +537,7 @@ public class RfidScanActivity extends AppCompatActivity implements RfidEventsLis
     }
 
     private void addScanItem(String epc) {
-        ScanItem item = new ScanItem(epc, "", userName, room);
+        ScanItem item = new ScanItem(epc, "", userName, room, subLocation);
         scanItems.add(0, item);
         adapter.notifyDataSetChanged();
         updateScanCount();
@@ -571,7 +577,7 @@ public class RfidScanActivity extends AppCompatActivity implements RfidEventsLis
             FileWriter writer = new FileWriter(file);
 
             // Write header
-            writer.append("Timestamp,EPC,Room,Auditor\n");
+            writer.append("Timestamp,EPC,Room,Sub Location,Auditor\n");
 
             // Write data (in reverse order so oldest first)
             for (int i = scanItems.size() - 1; i >= 0; i--) {
@@ -581,6 +587,8 @@ public class RfidScanActivity extends AppCompatActivity implements RfidEventsLis
                 writer.append(escapeForCsv(item.getBarcodeData()));
                 writer.append(",");
                 writer.append(escapeForCsv(item.getRoom()));
+                writer.append(",");
+                writer.append(escapeForCsv(item.getSubLocation()));
                 writer.append(",");
                 writer.append(escapeForCsv(item.getUserName()));
                 writer.append("\n");
@@ -652,6 +660,7 @@ public class RfidScanActivity extends AppCompatActivity implements RfidEventsLis
             AuditLog.UploadStatus.PENDING,
             new ArrayList<>(scanItems)
         );
+        auditLog.setSubLocation(subLocation);
         
         if (!config.shouldUpload()) {
             Log.d(TAG, "Airtable upload disabled or not configured");

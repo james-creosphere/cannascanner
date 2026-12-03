@@ -7,12 +7,14 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Spinner;
+import android.widget.TextView;
 import android.widget.Toast;
 
 public class RfidSetupActivity extends AppCompatActivity {
 
     private EditText etUserName;
     private Spinner spinnerRoom;
+    private SubLocationPicker subLocationPicker;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -23,6 +25,7 @@ public class RfidSetupActivity extends AppCompatActivity {
 
         etUserName = findViewById(R.id.etUserName);
         spinnerRoom = findViewById(R.id.spinnerRoom);
+        subLocationPicker = new SubLocationPicker(this, (TextView) findViewById(R.id.tvSubLocation));
         Button btnStartAudit = findViewById(R.id.btnStartAudit);
 
         btnStartAudit.setOnClickListener(new View.OnClickListener() {
@@ -46,6 +49,7 @@ public class RfidSetupActivity extends AppCompatActivity {
                 Intent intent = new Intent(RfidSetupActivity.this, RfidScanActivity.class);
                 intent.putExtra("USER_NAME", userName);
                 intent.putExtra("ROOM", room);
+                intent.putExtra("SUB_LOCATION", subLocationPicker.getSelected());
                 startActivity(intent);
                 finish();
             }

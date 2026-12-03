@@ -46,6 +46,7 @@ public class AuditScanActivity extends AppCompatActivity {
 
     private String userName;
     private String room;
+    private String subLocation;
     private String auditMode;
     private boolean isSpeedMode;
     private List<ScanItem> scanItems;
@@ -62,6 +63,10 @@ public class AuditScanActivity extends AppCompatActivity {
 
         userName = getIntent().getStringExtra("USER_NAME");
         room = getIntent().getStringExtra("ROOM");
+        subLocation = getIntent().getStringExtra("SUB_LOCATION");
+        if (subLocation == null) {
+            subLocation = "";
+        }
         auditMode = getIntent().getStringExtra(MainActivity.EXTRA_AUDIT_MODE);
         if (auditMode == null) {
             auditMode = MainActivity.MODE_WEIGHT;
@@ -84,7 +89,8 @@ public class AuditScanActivity extends AppCompatActivity {
         Button btnReset = findViewById(R.id.btnReset);
         Button btnSubmit = findViewById(R.id.btnSubmit);
 
-        tvUserName.setText("Auditor: " + userName + " | Room: " + room);
+        tvUserName.setText("Auditor: " + userName + " | Room: " + room
+            + (subLocation.isEmpty() ? "" : " | Sub: " + subLocation));
         updateScanCount();
 
         // Update instructions based on mode
@@ -344,7 +350,7 @@ public class AuditScanActivity extends AppCompatActivity {
     }
 
     private void addScanItem(String barcodeData, String weight) {
-        ScanItem item = new ScanItem(barcodeData, weight, userName, room);
+        ScanItem item = new ScanItem(barcodeData, weight, userName, room, subLocation);
         scanItems.add(0, item); // Add to top of list
         adapter.notifyDataSetChanged();
         updateScanCount();
@@ -379,9 +385,9 @@ public class AuditScanActivity extends AppCompatActivity {
             
             // Write header - different for speed mode (no weight column)
             if (isSpeedMode) {
-                writer.append("Timestamp,Barcode,Room,Auditor\n");
+                writer.append("Timestamp,Barcode,Room,Sub Location,Auditor\n");
             } else {
-                writer.append("Timestamp,Barcode,Weight (g),Room,Auditor\n");
+                writer.append("Timestamp,Barcode,Weight (g),Room,Sub Location,Auditor\n");
             }
             
             // Write data (in reverse order so oldest first)
@@ -393,6 +399,8 @@ public class AuditScanActivity extends AppCompatActivity {
                     writer.append(escapeForCsv(item.getBarcodeData()));
                     writer.append(",");
                     writer.append(escapeForCsv(item.getRoom()));
+                    writer.append(",");
+                    writer.append(escapeForCsv(item.getSubLocation()));
                     writer.append(",");
                     writer.append(escapeForCsv(item.getUserName()));
                 } else {
@@ -469,6 +477,7 @@ public class AuditScanActivity extends AppCompatActivity {
             AuditLog.UploadStatus.PENDING,
             new ArrayList<>(scanItems)
         );
+        auditLog.setSubLocation(subLocation);
         
         if (!config.shouldUpload()) {
             Log.d(TAG, "Airtable upload disabled or not configured");
