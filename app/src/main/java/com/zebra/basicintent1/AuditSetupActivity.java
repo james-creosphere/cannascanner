@@ -30,6 +30,8 @@ public class AuditSetupActivity extends AppCompatActivity {
         // Set title based on mode
         if (MainActivity.MODE_SPEED.equals(auditMode)) {
             setTitle("Audit-Speed Setup");
+        } else if (MainActivity.MODE_WEIGHT_TARE.equals(auditMode)) {
+            setTitle("Weight & Tare Inventory Setup");
         } else {
             setTitle("Audit-Weight Setup");
         }
@@ -37,6 +39,8 @@ public class AuditSetupActivity extends AppCompatActivity {
         TextView tvInstructions = findViewById(R.id.tvInstructions);
         if (MainActivity.MODE_SPEED.equals(auditMode)) {
             tvInstructions.setText("Enter your details to begin speed audit (no weight entry)");
+        } else if (MainActivity.MODE_WEIGHT_TARE.equals(auditMode)) {
+            tvInstructions.setText("Enter your details to begin weight & tare inventory");
         } else {
             tvInstructions.setText("Enter your details to begin the audit session");
         }

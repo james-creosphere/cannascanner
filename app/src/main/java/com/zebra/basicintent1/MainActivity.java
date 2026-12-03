@@ -12,6 +12,7 @@ public class MainActivity extends AppCompatActivity {
     public static final String EXTRA_AUDIT_MODE = "AUDIT_MODE";
     public static final String MODE_WEIGHT = "weight";
     public static final String MODE_SPEED = "speed";
+    public static final String MODE_WEIGHT_TARE = "weight_tare";
 
     private TextView tvAirtableStatus;
     private AirtableConfig airtableConfig;
@@ -25,6 +26,7 @@ public class MainActivity extends AppCompatActivity {
 
         Button btnAuditWeight = findViewById(R.id.btnAuditWeight);
         Button btnAuditSpeed = findViewById(R.id.btnAuditSpeed);
+        Button btnAuditWeightTare = findViewById(R.id.btnAuditWeightTare);
         Button btnRfidTagAudit = findViewById(R.id.btnRfidTagAudit);
         Button btnAuditLog = findViewById(R.id.btnAuditLog);
         Button btnSettings = findViewById(R.id.btnSettings);
@@ -44,6 +46,15 @@ public class MainActivity extends AppCompatActivity {
             public void onClick(View v) {
                 Intent intent = new Intent(MainActivity.this, AuditSetupActivity.class);
                 intent.putExtra(EXTRA_AUDIT_MODE, MODE_SPEED);
+                startActivity(intent);
+            }
+        });
+
+        btnAuditWeightTare.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent intent = new Intent(MainActivity.this, AuditSetupActivity.class);
+                intent.putExtra(EXTRA_AUDIT_MODE, MODE_WEIGHT_TARE);
                 startActivity(intent);
             }
         });

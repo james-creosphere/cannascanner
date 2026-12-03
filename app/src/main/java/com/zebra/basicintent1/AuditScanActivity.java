@@ -12,7 +12,10 @@ import android.os.Bundle;
 import android.support.v4.content.FileProvider;
 import android.support.v7.app.AppCompatActivity;
 import android.util.Log;
+import android.view.KeyEvent;
 import android.view.View;
+import android.view.WindowManager;
+import android.view.inputmethod.EditorInfo;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ListView;
@@ -49,6 +52,7 @@ public class AuditScanActivity extends AppCompatActivity {
     private String subLocation;
     private String auditMode;
     private boolean isSpeedMode;
+    private boolean isWeightTareMode;
     private List<ScanItem> scanItems;
     private ScanItemAdapter adapter;
     private TextView tvUserName;
@@ -72,10 +76,13 @@ public class AuditScanActivity extends AppCompatActivity {
             auditMode = MainActivity.MODE_WEIGHT;
         }
         isSpeedMode = MainActivity.MODE_SPEED.equals(auditMode);
+        isWeightTareMode = MainActivity.MODE_WEIGHT_TARE.equals(auditMode);
 
         // Set title based on mode
         if (isSpeedMode) {
             setTitle("Audit-Speed Session");
+        } else if (isWeightTareMode) {
+            setTitle("Weight & Tare Inventory");
         } else {
             setTitle("Audit-Weight Session");
         }
@@ -96,6 +103,8 @@ public class AuditScanActivity extends AppCompatActivity {
         // Update instructions based on mode
         if (isSpeedMode) {
             tvInstructions.setText("Speed mode: Scan barcodes rapidly (no weight entry)");
+        } else if (isWeightTareMode) {
+            tvInstructions.setText("Scan a barcode, then enter its weight and tare");
         } else {
             tvInstructions.setText("Scan a barcode to add it to the audit list");
         }
@@ -311,9 +320,94 @@ public class AuditScanActivity extends AppCompatActivity {
                     addScanItem(barcodeData, "");
                 }
             });
+        } else if (isWeightTareMode) {
+            showWeightTareDialog(barcodeData);
         } else {
             // Weight mode: show dialog to enter weight
             showWeightDialog(barcodeData);
+        }
+    }
+
+    /** Weight & Tare mode: both values are required before the scan is added. */
+    private void showWeightTareDialog(final String barcodeData) {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                View dialogView = getLayoutInflater().inflate(R.layout.dialog_weight_tare_input, null);
+                final EditText etWeight = dialogView.findViewById(R.id.etWeight);
+                final EditText etTare = dialogView.findViewById(R.id.etTare);
+
+                final AlertDialog dialog = new AlertDialog.Builder(AuditScanActivity.this)
+                    .setTitle("Scanned: " + barcodeData)
+                    .setView(dialogView)
+                    // Listener set after show() so an invalid entry keeps the dialog open
+                    .setPositiveButton("Save", null)
+                    .setNegativeButton("Discard Scan", new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface d, int which) {
+                            Toast.makeText(AuditScanActivity.this,
+                                "Discarded: " + barcodeData, Toast.LENGTH_SHORT).show();
+                        }
+                    })
+                    .setCancelable(false)
+                    .create();
+
+                final Runnable save = new Runnable() {
+                    @Override
+                    public void run() {
+                        String weight = etWeight.getText().toString().trim();
+                        String tare = etTare.getText().toString().trim();
+                        if (!isValidNumber(weight)) {
+                            etWeight.setError("Weight is required");
+                            etWeight.requestFocus();
+                            return;
+                        }
+                        if (!isValidNumber(tare)) {
+                            etTare.setError("Tare is required");
+                            etTare.requestFocus();
+                            return;
+                        }
+                        addScanItem(barcodeData, weight, tare);
+                        dialog.dismiss();
+                    }
+                };
+
+                etTare.setOnEditorActionListener(new TextView.OnEditorActionListener() {
+                    @Override
+                    public boolean onEditorAction(TextView v, int actionId, KeyEvent event) {
+                        if (actionId == EditorInfo.IME_ACTION_DONE) {
+                            save.run();
+                            return true;
+                        }
+                        return false;
+                    }
+                });
+
+                if (dialog.getWindow() != null) {
+                    dialog.getWindow().setSoftInputMode(
+                        WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+                }
+                dialog.show();
+                etWeight.requestFocus();
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        save.run();
+                    }
+                });
+            }
+        });
+    }
+
+    private static boolean isValidNumber(String value) {
+        if (value.isEmpty()) {
+            return false;
+        }
+        try {
+            Double.parseDouble(value);
+            return true;
+        } catch (NumberFormatException e) {
+            return false;
         }
     }
 
@@ -350,7 +444,12 @@ public class AuditScanActivity extends AppCompatActivity {
     }
 
     private void addScanItem(String barcodeData, String weight) {
+        addScanItem(barcodeData, weight, "");
+    }
+
+    private void addScanItem(String barcodeData, String weight, String tare) {
         ScanItem item = new ScanItem(barcodeData, weight, userName, room, subLocation);
+        item.setTare(tare);
         scanItems.add(0, item); // Add to top of list
         adapter.notifyDataSetChanged();
         updateScanCount();
@@ -371,7 +470,7 @@ public class AuditScanActivity extends AppCompatActivity {
         try {
             String timestamp = new SimpleDateFormat("yyyy-MM-dd-HH-mm", Locale.US).format(new Date());
             String safeUserName = userName.replaceAll("[^a-zA-Z0-9]", "_");
-            String modePrefix = isSpeedMode ? "AUDIT-SPEED" : "AUDIT-WEIGHT";
+            String modePrefix = getAuditType();
             String fileName = modePrefix + "-" + timestamp + "-" + safeUserName + ".csv";
             
             // Save to Downloads folder for easy access
@@ -386,6 +485,8 @@ public class AuditScanActivity extends AppCompatActivity {
             // Write header - different for speed mode (no weight column)
             if (isSpeedMode) {
                 writer.append("Timestamp,Barcode,Room,Sub Location,Auditor\n");
+            } else if (isWeightTareMode) {
+                writer.append("Timestamp,Barcode,Weight (g),Tare (g),Room,Sub Location,Auditor\n");
             } else {
                 writer.append("Timestamp,Barcode,Weight (g),Room,Sub Location,Auditor\n");
             }
@@ -402,6 +503,14 @@ public class AuditScanActivity extends AppCompatActivity {
                     writer.append(",");
                     writer.append(escapeForCsv(item.getSubLocation()));
                     writer.append(",");
+                    writer.append(escapeForCsv(item.getUserName()));
+                } else if (isWeightTareMode) {
+                    writer.append(escapeForCsv(item.getTimestamp())).append(",");
+                    writer.append(escapeForCsv(item.getBarcodeData())).append(",");
+                    writer.append(escapeForCsv(item.getWeight())).append(",");
+                    writer.append(escapeForCsv(item.getTare())).append(",");
+                    writer.append(escapeForCsv(item.getRoom())).append(",");
+                    writer.append(escapeForCsv(item.getSubLocation())).append(",");
                     writer.append(escapeForCsv(item.getUserName()));
                 } else {
                     writer.append(item.toCsvRow());
@@ -458,10 +567,20 @@ public class AuditScanActivity extends AppCompatActivity {
         }
     }
 
+    /** Audit type sent to Airtable and used as the CSV filename prefix. */
+    private String getAuditType() {
+        if (isSpeedMode) {
+            return "AUDIT-SPEED";
+        } else if (isWeightTareMode) {
+            return "AUDIT-WEIGHT-TARE";
+        }
+        return "AUDIT-WEIGHT";
+    }
+
     private void uploadToAirtableWithCallback(final String csvFileName) {
         final AirtableConfig config = new AirtableConfig(this);
         final AuditLogManager logManager = new AuditLogManager(this);
-        final String auditType = isSpeedMode ? "AUDIT-SPEED" : "AUDIT-WEIGHT";
+        final String auditType = getAuditType();
         final String auditId = logManager.generateId();
         final String timestamp = new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(new Date());
         

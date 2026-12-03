@@ -7,6 +7,7 @@ import java.util.Locale;
 public class ScanItem {
     private String barcodeData;
     private String weight;
+    private String tare = "";
     private String userName;
     private String room;
     private String subLocation;
@@ -39,6 +40,15 @@ public class ScanItem {
 
     public void setWeight(String weight) {
         this.weight = weight;
+    }
+
+    /** Tare in grams; "" except in Weight & Tare audits. */
+    public String getTare() {
+        return tare;
+    }
+
+    public void setTare(String tare) {
+        this.tare = tare != null ? tare : "";
     }
 
     public String getUserName() {

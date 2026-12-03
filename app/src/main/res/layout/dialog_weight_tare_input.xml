@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Weight (required)"
+        android:textSize="14sp" />
+
+    <EditText
+        android:id="@+id/etWeight"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Weight in grams"
+        android:inputType="numberDecimal"
+        android:imeOptions="actionNext"
+        android:textSize="18sp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Tare (required)"
+        android:textSize="14sp"
+        android:layout_marginTop="12dp" />
+
+    <EditText
+        android:id="@+id/etTare"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Tare in grams"
+        android:inputType="numberDecimal"
+        android:imeOptions="actionDone"
+        android:textSize="18sp" />
+
+</LinearLayout>

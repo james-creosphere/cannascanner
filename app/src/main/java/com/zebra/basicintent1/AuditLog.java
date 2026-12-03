@@ -105,6 +105,7 @@ public class AuditLog {
             JSONObject itemJson = new JSONObject();
             itemJson.put("barcode", item.getBarcodeData());
             itemJson.put("weight", item.getWeight() != null ? item.getWeight() : "");
+            itemJson.put("tare", item.getTare());
             itemJson.put("userName", item.getUserName());
             itemJson.put("room", item.getRoom());
             itemJson.put("subLocation", item.getSubLocation());
@@ -146,6 +147,7 @@ public class AuditLog {
                     itemJson.getString("room"),
                     itemJson.optString("subLocation", "")
                 );
+                item.setTare(itemJson.optString("tare", ""));
                 // Restore original timestamp
                 item.setTimestamp(itemJson.getString("timestamp"));
                 items.add(item);

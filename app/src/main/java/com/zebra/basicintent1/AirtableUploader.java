@@ -41,7 +41,7 @@ public class AirtableUploader {
      * Upload scan items to Airtable asynchronously.
      * 
      * @param items List of ScanItem objects to upload
-     * @param auditType Type of audit (e.g., "AUDIT-WEIGHT", "AUDIT-SPEED", "RFID-AUDIT")
+     * @param auditType Type of audit (e.g., "AUDIT-WEIGHT", "AUDIT-SPEED", "AUDIT-WEIGHT-TARE", "RFID-AUDIT")
      * @param callback Callback for success/error handling
      */
     public void uploadScans(List<ScanItem> items, String auditType, UploadCallback callback) {
@@ -126,6 +126,16 @@ public class AirtableUploader {
                         }
                     }
                     
+                    // Tare is only set in Weight & Tare audits (Airtable field is Number type)
+                    String tare = item.getTare();
+                    if (tare != null && !tare.trim().isEmpty()) {
+                        try {
+                            fields.put("Tare", Double.parseDouble(tare.trim()));
+                        } catch (NumberFormatException e) {
+                            Log.w(TAG, "Invalid tare value, skipping: " + tare);
+                        }
+                    }
+
                     record.put("fields", fields);
                     records.put(record);
                 }

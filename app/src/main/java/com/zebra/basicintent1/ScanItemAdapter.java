@@ -29,7 +29,11 @@ public class ScanItemAdapter extends ArrayAdapter<ScanItem> {
         tvBarcode.setText(item.getBarcodeData());
         
         String weight = item.getWeight();
-        if (weight != null && !weight.isEmpty()) {
+        String tare = item.getTare();
+        if (tare != null && !tare.isEmpty()) {
+            tvWeight.setText(weight + " g | Tare " + tare + " g");
+            tvWeight.setVisibility(View.VISIBLE);
+        } else if (weight != null && !weight.isEmpty()) {
             tvWeight.setText(weight + " g");
             tvWeight.setVisibility(View.VISIBLE);
         } else {

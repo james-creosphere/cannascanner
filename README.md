@@ -44,6 +44,25 @@ Rapid barcode scanning without weight entry prompts.
 | Sub Location | The sub location selected at session start (blank if none) |
 | Auditor | The full name entered at session start |
 
+### Audit - Weight & Tare Inventory Mode
+Works like Audit-Weight, but every scan requires both a weight and a tare.
+
+- Enter your full name, select a room and optionally a sub location at the start of an audit session
+- Scan a barcode; a dialog asks for **Weight** and **Tare** (grams), both required
+- **Save** only accepts the scan once both are valid numbers; **Discard Scan** drops an accidental scan
+- **Submit** to save CSV and upload to Airtable automatically (AuditType `AUDIT-WEIGHT-TARE`)
+
+**CSV Output Columns:**
+| Column | Description |
+|--------|-------------|
+| Timestamp | Date and time of scan (YYYY-MM-DD HH:MM:SS) |
+| Barcode | The scanned barcode data |
+| Weight (g) | Weight in grams |
+| Tare (g) | Tare in grams |
+| Room | The room selected at session start |
+| Sub Location | The sub location selected at session start (blank if none) |
+| Auditor | The full name entered at session start |
+
 ### RFID Tag Audit Mode
 Audit RFID tags using the Zebra RFD40 or compatible RFID reader.
 
@@ -103,6 +122,7 @@ Automatically upload scan data to Airtable for centralized tracking and reportin
 | Auditor | Single line text |
 | AuditType | Single line text |
 | Weight | Number (optional, for Weight audits) |
+| Tare | Number (only sent by Weight & Tare audits) |
 
 **Setup:**
 1. Create an Airtable base with a table containing the columns above
@@ -172,11 +192,12 @@ If you experience issues, you can manually verify the profile in the DataWedge a
 
 ### Barcode Audits (Weight or Speed)
 1. Launch **CannaScanner**
-2. Tap **Audit-Weight** or **Audit-Speed**
+2. Tap **Audit-Weight**, **Audit-Speed** or **Audit - Weight & Tare Inventory**
 3. Enter your full name, select a room (and optionally a sub location), then tap **Start Audit**
 4. Scan barcodes:
    - Weight mode: A dialog appears after each scan to optionally enter weight
    - Speed mode: Items are added immediately
+   - Weight & Tare mode: A dialog requires both weight and tare after each scan
 5. Tap **Submit** to save CSV and upload to Airtable
 6. Tap **Reset** to clear all scans if needed
 
